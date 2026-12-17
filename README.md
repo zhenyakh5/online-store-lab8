@@ -7,8 +7,8 @@ Java 21, Maven, Windows PowerShell, существующие инструмен�
 
 ```powershell
 mvn clean verify checkstyle:check
-java -Dapp.smoke=true -Dapp.config=config/dev.properties -jar target/online-store-1.0-SNAPSHOT.jar
-java -Dapp.smoke=true -Dapp.config=config/test.properties -jar target/online-store-1.0-SNAPSHOT.jar
+java "-Dapp.smoke=true" "-Dapp.config=config/dev.properties" -jar target/online-store-1.0-SNAPSHOT.jar
+java "-Dapp.smoke=true" "-Dapp.config=config/test.properties" -jar target/online-store-1.0-SNAPSHOT.jar
 ```
 
 JAR содержит зависимости и `Main-Class: shop.Main`. Внешняя конфигурация передается
@@ -88,6 +88,7 @@ Job: http://localhost:8080/job/online-store-lab8/.
 | [№5](http://localhost:8080/job/online-store-lab8/5/console) | Полный Pipeline, test | SUCCESS, SMOKE_OK |
 | [№6](http://localhost:8080/job/online-store-lab8/6/console) | Новая версия JAR, намеренная ошибка запуска | FAILURE, ROLLBACK_OK |
 | [№7](http://localhost:8080/job/online-store-lab8/7/console) | Намеренно падающий JUnit-тест | FAILURE, Backup/Deploy пропущены, хеш размещенного JAR не изменился |
+| [№8](http://localhost:8080/job/online-store-lab8/8/console) | Итоговая рабочая версия main, dev | SUCCESS, 10 тестов, 0 нарушений Checkstyle, SMOKE_OK |
 
 При проверке №6 новый JAR имел SHA-256
 `287F3A8430D93AB1B5753228498DA6598482A08502DE4BAA07BE3A78578C931C`.
@@ -99,3 +100,7 @@ Job: http://localhost:8080/job/online-store-lab8/.
 Ветка `codex/lab8-failing-test-demo` содержит намеренно неверное ожидание суммы
 заказа (501 вместо 500) для воспроизведения блокировки Deploy. Основная ветка
 `main` содержит рабочий проект.
+
+В этой локальной копии новый GitHub подключен как remote `lab8`; для отправки
+из рабочей ветки используется `git push lab8 HEAD:main`. Remote `origin`
+сохранен как ссылка на репозиторий предыдущих лабораторных.
