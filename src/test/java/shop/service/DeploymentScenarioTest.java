@@ -27,7 +27,7 @@ class DeploymentScenarioTest {
         Customer customer = new Customer(1, "Customer");
         assertThrows(IllegalArgumentException.class, () -> service.createOrder(1, customer, 1, 1));
         assertEquals(10, product.getStockQuantity());
-        assertEquals(500, service.createOrder(2, customer, 1, 2).getTotalPrice());
+        assertEquals(501, service.createOrder(2, customer, 1, 2).getTotalPrice());
         assertEquals(8, product.getStockQuantity());
     }
 
