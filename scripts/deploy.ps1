@@ -21,6 +21,8 @@ function Invoke-Smoke([string]$Directory, [string]$ConfigFile, [string]$LogName)
         $stderr = Join-Path $Directory "$LogName.err.log"
         $arguments = '-Dfile.encoding=UTF-8 -Dapp.smoke=true "-Dapp.config=' + $ConfigFile + '" -jar application.jar'
         $process = Start-Process -FilePath (Join-Path $env:JAVA_HOME 'bin/java.exe') -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+        # Windows PowerShell 5.1 needs an open handle to retain ExitCode after exit.
+        $processHandle = $process.Handle
         if (-not $process.WaitForExit(30000)) {
             $process.Kill()
             throw 'Smoke scenario timed out after 30 seconds'
