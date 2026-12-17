@@ -67,6 +67,9 @@ public class OrderService {
                 throw new IllegalArgumentException("The are no items.");
             }
 
+            if (product.getPrice() * quantity < config.getMinOrderTotal()) {
+                throw new IllegalArgumentException("Order total is below minimum " + config.getMinOrderTotal());
+            }
             product.setStockQuantity(product.getStockQuantity() - quantity);
             successOrders.increment();
             LOG.info("Order created : orderId={}", orderId);

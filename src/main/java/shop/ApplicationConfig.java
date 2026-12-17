@@ -9,6 +9,7 @@ public class ApplicationConfig {
 
     private String environment;
     private int maxOrderQuantity;
+    private double minOrderTotal;
 
     // Конструктор для загрузки из файла
     public ApplicationConfig(String configPath) {
@@ -27,6 +28,14 @@ public class ApplicationConfig {
     }
 
     private void init(Properties properties) {
+        try {
+            minOrderTotal = Double.parseDouble(properties.getProperty("min.order.total", "0"));
+            if (!Double.isFinite(minOrderTotal) || minOrderTotal < 0) {
+                throw new IllegalArgumentException("min.order.total must be finite and non-negative");
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("min.order.total must be a number", e);
+        }
         this.environment = properties.getProperty("app.environment");
         if (environment == null || environment.trim().isEmpty()) {
             throw new IllegalArgumentException("Ошибка конфигурации: отсутствует параметр 'app.environment'");
@@ -53,5 +62,9 @@ public class ApplicationConfig {
 
     public int getMaxOrderQuantity() {
         return maxOrderQuantity;
+    }
+
+    public double getMinOrderTotal() {
+        return minOrderTotal;
     }
 }

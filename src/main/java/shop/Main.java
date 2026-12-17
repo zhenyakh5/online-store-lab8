@@ -15,6 +15,10 @@ public class Main {
         System.out.println("Окружение: " + config.getEnvironment());
         System.out.println("Лимит товаров в заказе: " + config.getMaxOrderQuantity());
 
+        if (Boolean.getBoolean("app.smoke")) {
+            SmokeScenario.run(config);
+            return;
+        }
         MetricsServer.start();
 
         ProductRepository repo = new InMemoryProductRepository();

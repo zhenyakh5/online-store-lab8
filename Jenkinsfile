@@ -1,5 +1,14 @@
 pipeline {
     agent any
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+    }
+    environment {
+        DEPLOY_ROOT = 'C:/ProgramData/Jenkins/deployments/online-store-lab8'
+    }
 
     tools {
         jdk 'jdk21'
@@ -8,6 +17,7 @@ pipeline {
 
     parameters {
         choice(name: 'ENVIRONMENT', choices: ['dev', 'test'], description: 'Выберите окружение')
+        booleanParam(name: 'SIMULATE_RUN_FAILURE', defaultValue: false, description: 'Учебная ошибка запуска для проверки rollback')
     }
 
     stages {
@@ -47,6 +57,35 @@ pipeline {
                     bat "echo Secret received successfully!"
                 }
             }
+        }
+        stage('Check JAR') {
+            steps {
+                bat 'jar tf target\\online-store-1.0-SNAPSHOT.jar > target\\jar-contents.txt'
+                archiveArtifacts artifacts: 'target/online-store-1.0-SNAPSHOT.jar', fingerprint: true
+            }
+        }
+        stage('Backup') {
+            steps {
+                bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action Backup -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action Deploy -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"'
+            }
+        }
+        stage('Run and Verify') {
+            steps {
+                script {
+                    def fault = params.SIMULATE_RUN_FAILURE ? ' -SimulateFailure' : ''
+                    bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action RunAndVerify -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"' + fault
+                }
+            }
+        }
+    }
+    post {
+        always {
+            junit testResults: 'target/surefire-reports/*.xml', allowEmptyResults: true
         }
     }
 }
