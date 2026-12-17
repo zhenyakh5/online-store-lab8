@@ -7,6 +7,7 @@ pipeline {
         timeout(time: 20, unit: 'MINUTES')
     }
     environment {
+        DEPLOY_ENV = "${params.ENVIRONMENT ?: 'dev'}"
         DEPLOY_ROOT = 'C:/ProgramData/Jenkins/deployments/online-store-lab8'
     }
 
@@ -66,19 +67,19 @@ pipeline {
         }
         stage('Backup') {
             steps {
-                bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action Backup -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"'
+                bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action Backup -Environment %DEPLOY_ENV% -DeployRoot "%DEPLOY_ROOT%/%DEPLOY_ENV%"'
             }
         }
         stage('Deploy') {
             steps {
-                bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action Deploy -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"'
+                bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action Deploy -Environment %DEPLOY_ENV% -DeployRoot "%DEPLOY_ROOT%/%DEPLOY_ENV%"'
             }
         }
         stage('Run and Verify') {
             steps {
                 script {
                     def fault = params.SIMULATE_RUN_FAILURE ? ' -SimulateFailure' : ''
-                    bat('powershell -NoProfile -File scripts/deploy.ps1 -Action RunAndVerify -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"' + fault)
+                    bat('powershell -NoProfile -File scripts/deploy.ps1 -Action RunAndVerify -Environment %DEPLOY_ENV% -DeployRoot "%DEPLOY_ROOT%/%DEPLOY_ENV%"' + fault)
                 }
             }
         }
