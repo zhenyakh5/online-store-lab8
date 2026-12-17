@@ -40,9 +40,13 @@ Check JAR, Backup, Deploy, Run and Verify. Ошибки предыдущих э�
 `C:/ProgramData/Jenkins/deployments/online-store-lab8/<dev или test>/`.
 Он расположен вне Jenkins workspace. Jenkins должен иметь право записи в него.
 `current/` содержит `application.jar`, `config/` и логи проверки.
+Файл `current/status.txt` принимает значение `verified` только после успешной
+проверки. Непроверенная первая попытка не используется как резервная версия.
 `backup-<идентификатор>/` содержит предыдущий JAR и обе конфигурации;
 `previous.txt` указывает резервную копию для текущей попытки обновления.
 Одновременные сборки одной Job запрещены. Не направлять разные Job в тот же каталог.
+Jenkins опрашивает Git раз в две минуты и запускает Pipeline при изменениях в main.
+Для публичного репозитория Git credentials не требуются.
 
 Скрипт `scripts/deploy.ps1` копирует уже собранный JAR, отдельно доставляет
 конфигурации и запускает конечный сценарий с таймаутом 30 секунд. При ошибке
@@ -68,9 +72,30 @@ Check JAR, Backup, Deploy, Run and Verify. Ошибки предыдущих э�
 Prometheus и Grafana из предыдущей лабораторной не требуются для конечного
 smoke-сценария. Их можно использовать при обычном запуске приложения.
 
-## Локальная проверка
+## Выполненные проверки
 
 Выполнены 10 JUnit-тестов без ошибок, запуск упакованного JAR с dev/test,
 копирование в отдельный каталог, намеренная ошибка запуска и восстановление с
-повторной smoke-проверкой. Запуск именно Jenkins Job и публикация на GitHub
-требуют отдельного подтверждения по фактическим результатам этих операций.
+повторной smoke-проверкой. Полная локальная команда `mvn clean verify checkstyle:check`
+завершилась успешно: 10 тестов, 0 нарушений Checkstyle.
+
+Проект опубликован: https://github.com/zhenyakh5/online-store-lab8.
+Job: http://localhost:8080/job/online-store-lab8/.
+
+| Сборка Jenkins | Проверка | Результат |
+| --- | --- | --- |
+| [№4](http://localhost:8080/job/online-store-lab8/4/console) | Полный Pipeline, dev | SUCCESS, SMOKE_OK |
+| [№5](http://localhost:8080/job/online-store-lab8/5/console) | Полный Pipeline, test | SUCCESS, SMOKE_OK |
+| [№6](http://localhost:8080/job/online-store-lab8/6/console) | Новая версия JAR, намеренная ошибка запуска | FAILURE, ROLLBACK_OK |
+| [№7](http://localhost:8080/job/online-store-lab8/7/console) | Намеренно падающий JUnit-тест | FAILURE, Backup/Deploy пропущены, хеш размещенного JAR не изменился |
+
+При проверке №6 новый JAR имел SHA-256
+`287F3A8430D93AB1B5753228498DA6598482A08502DE4BAA07BE3A78578C931C`.
+После rollback восстановлен SHA-256
+`504A29775DFDA6C5B4E8F926685ACEEF617E3D9B630D2A0BC606AAD057DBFB00`,
+совпадающий с успешной сборкой №4. Восстановлены также обе конфигурации,
+повторный smoke завершился успешно. FAILURE у учебных негативных проверок ожидаем.
+
+Ветка `codex/lab8-failing-test-demo` содержит намеренно неверное ожидание суммы
+заказа (501 вместо 500) для воспроизведения блокировки Deploy. Основная ветка
+`main` содержит рабочий проект.
