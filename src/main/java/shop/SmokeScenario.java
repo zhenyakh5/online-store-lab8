@@ -33,6 +33,7 @@ public final class SmokeScenario {
             throw new IllegalStateException("Quantity limit cannot be tested at Integer.MAX_VALUE");
         }
         expectRejection(() -> service.createOrder(3, customer, 1, config.getMaxOrderQuantity() + 1));
+        System.out.println("ORDER_REJECTIONS_VERIFIED=2");
         System.out.println("SMOKE_OK environment=" + config.getEnvironment()
                 + " min=" + config.getMinOrderTotal() + " max=" + config.getMaxOrderQuantity());
     }
