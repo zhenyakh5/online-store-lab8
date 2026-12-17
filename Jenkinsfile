@@ -78,7 +78,7 @@ pipeline {
             steps {
                 script {
                     def fault = params.SIMULATE_RUN_FAILURE ? ' -SimulateFailure' : ''
-                    bat 'powershell -NoProfile -File scripts/deploy.ps1 -Action RunAndVerify -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"' + fault
+                    bat('powershell -NoProfile -File scripts/deploy.ps1 -Action RunAndVerify -Environment %ENVIRONMENT% -DeployRoot "%DEPLOY_ROOT%/%ENVIRONMENT%"' + fault)
                 }
             }
         }

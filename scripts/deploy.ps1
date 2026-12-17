@@ -43,6 +43,7 @@ function Restore-Previous {
             Copy-Item -LiteralPath (Join-Path $previous "config/$name.properties") -Destination (Join-Path $current "config/$name.properties") -Force
         }
         Invoke-Smoke $current "config/$Environment.properties" 'rollback'
+        Set-Content -LiteralPath (Join-Path $current 'status.txt') -Value 'verified'
         Write-Output 'ROLLBACK_OK: previous JAR and configuration restored and verified'
     } else {
         Write-Output 'No previous release exists; deployment is unsuccessful'
@@ -54,7 +55,9 @@ switch ($Action) {
     'Backup' {
         if (-not (Test-Path -LiteralPath $jar)) { throw "Missing artifact: $jar" }
         New-Item -ItemType Directory -Force -Path $root | Out-Null
-        if (Test-Path -LiteralPath (Join-Path $current 'application.jar')) {
+        $statusFile = Join-Path $current 'status.txt'
+        if ((Test-Path -LiteralPath $statusFile) -and
+                (Get-Content -LiteralPath $statusFile -Raw).Trim() -eq 'verified') {
             # Keep each backup: a failed first deployment cannot revive a stale backup.
             $backup = Join-Path $root ('backup-' + [guid]::NewGuid().ToString('N'))
             Copy-Item -LiteralPath $current -Destination $backup -Recurse
@@ -65,12 +68,13 @@ switch ($Action) {
     }
     'Deploy' {
         try {
-        New-Item -ItemType Directory -Force -Path (Join-Path $current 'config') | Out-Null
-        Copy-Item -LiteralPath $jar -Destination (Join-Path $current 'application.jar') -Force
-        foreach ($name in @('dev', 'test')) {
-            Copy-Item -LiteralPath (Join-Path $source "config/$name.properties") -Destination (Join-Path $current "config/$name.properties") -Force
-        }
-        Write-Output "DEPLOYED sha256=$((Get-FileHash (Join-Path $current 'application.jar')).Hash)"
+            New-Item -ItemType Directory -Force -Path (Join-Path $current 'config') | Out-Null
+            Set-Content -LiteralPath (Join-Path $current 'status.txt') -Value 'pending'
+            Copy-Item -LiteralPath $jar -Destination (Join-Path $current 'application.jar') -Force
+            foreach ($name in @('dev', 'test')) {
+                Copy-Item -LiteralPath (Join-Path $source "config/$name.properties") -Destination (Join-Path $current "config/$name.properties") -Force
+            }
+            Write-Output "DEPLOYED sha256=$((Get-FileHash (Join-Path $current 'application.jar')).Hash)"
         } catch {
             $failure = $_
             Restore-Previous
@@ -82,6 +86,7 @@ switch ($Action) {
             $configFile = "config/$Environment.properties"
             if ($SimulateFailure) { $configFile = 'config/intentionally-missing.properties' }
             Invoke-Smoke $current $configFile 'smoke'
+            Set-Content -LiteralPath (Join-Path $current 'status.txt') -Value 'verified'
         } catch {
             $failure = $_
             Restore-Previous
