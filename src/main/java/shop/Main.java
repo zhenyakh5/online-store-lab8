@@ -12,6 +12,7 @@ public class Main {
         System.out.println("Загрузка конфигурации из: " + configPath);
 
         ApplicationConfig config = new ApplicationConfig(configPath);
+        System.out.println("MIN_ORDER_TOTAL=" + config.getMinOrderTotal());
         System.out.println("Окружение: " + config.getEnvironment());
         System.out.println("Лимит товаров в заказе: " + config.getMaxOrderQuantity());
 
